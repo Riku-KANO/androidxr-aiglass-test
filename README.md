@@ -6,10 +6,10 @@ WIP
 ![](./assets/wip.gif)
 
 # Environment
-OS: Windows11
-CPU: Intel i7
-memory: 32GB
-Android Studio: Panda 2 (Canary)
+- OS: Windows11
+- CPU: Intel i7
+- memory: 32GB
+- Android Studio: Panda 2 (Canary)
 
 # TODO
 - [ ] TTS
