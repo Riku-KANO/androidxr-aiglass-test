@@ -1,0 +1,18 @@
+# AndroidXR for AI Glasses
+test implementetion for researching
+
+WIP
+
+![](./assets/wip.gif)
+
+# Environment
+OS: Windows11
+CPU: Intel i7
+memory: 32GB
+
+# TODO
+- [ ] TTS
+- [ ] Speech Recognition
+- [ ] Gemini Live API integration
+- [ ] Glimmer
+
