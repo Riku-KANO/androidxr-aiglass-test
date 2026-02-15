@@ -1,13 +1,10 @@
-@file:OptIn(ExperimentalProjectedApi::class)
+package com.example.aiglass_androidxr_tutorial.feature.phone.ui
 
-package com.example.aiglass_androidxr_tutorial
-
+import android.Manifest
 import android.content.Intent
 import android.os.Build
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -31,20 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.xr.projected.ProjectedContext
 import androidx.xr.projected.experimental.ExperimentalProjectedApi
-import com.example.aiglass_androidxr_tutorial.ui.theme.AiglassandroidxrtutorialTheme
+import com.example.aiglass_androidxr_tutorial.R
+import com.example.aiglass_androidxr_tutorial.feature.glasses.GlassesMainActivity
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            AiglassandroidxrtutorialTheme {
-                ConnectionScreen()
-            }
-        }
-    }
-}
-
+@OptIn(ExperimentalProjectedApi::class)
 @Composable
 fun ConnectionScreen() {
     val context = LocalContext.current
@@ -67,11 +54,31 @@ fun ConnectionScreen() {
                     context,
                     scope.coroutineContext
                 ).collectAsStateWithLifecycle(initialValue = false)
+
+                // Phone 側で標準の RECORD_AUDIO 権限を取得してから Glasses Activity を起動する。
+                // ProjectedPermissionsResultContract だけでは標準の Android 権限システムに
+                // 反映されず、host device context 経由の SpeechRecognizer が権限エラーになるため。
+                val launchGlasses = {
+                    val options = ProjectedContext.createProjectedActivityOptions(context)
+                    val intent = Intent(context, GlassesMainActivity::class.java)
+                    context.startActivity(intent, options.toBundle())
+                }
+                val permissionLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestMultiplePermissions()
+                ) { _ ->
+                    // 許可/拒否にかかわらず Glasses Activity を起動
+                    // (Glasses 側でも ProjectedPermissionsResultContract で再度要求する)
+                    launchGlasses()
+                }
+
                 Button(
                     onClick = {
-                        val options = ProjectedContext.createProjectedActivityOptions(context)
-                        val intent = Intent(context, GlassesMainActivity::class.java)
-                        context.startActivity(intent, options.toBundle())
+                        permissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.RECORD_AUDIO,
+                                Manifest.permission.CAMERA
+                            )
+                        )
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isGlassesConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error

@@ -13,6 +13,7 @@ memory: 32GB
 # TODO
 - [ ] TTS
 - [ ] Speech Recognition
+  - Due to emulator limitation, speech recognition is unavailable for now. 
 - [ ] Gemini Live API integration
 - [ ] Glimmer
-
+- [ ] Camera

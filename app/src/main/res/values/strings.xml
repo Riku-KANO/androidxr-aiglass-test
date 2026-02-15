@@ -15,4 +15,16 @@
     <string name="permission_denied">Microphone permission denied</string>
     <string name="speech_not_available">Speech recognition not available</string>
     <string name="display_category_xr_projected">xr_projected</string>
+    <string name="mic_permission_granted">Microphone permission granted</string>
+    <string name="mic_permission_denied">Microphone permission denied</string>
+    <string name="mic_permission_requesting">Requesting microphone permission…</string>
+    <string name="camera_permission_granted">Camera permission granted</string>
+    <string name="camera_permission_denied">Camera permission denied</string>
+    <string name="camera_permission_requesting">Requesting camera permission…</string>
+    <string name="no_results">No results</string>
+    <string name="take_photo">Take Photo</string>
+    <string name="photo_saved">Photo saved</string>
+    <string name="photo_error">Photo capture failed</string>
+    <string name="camera_not_available">Camera not available</string>
+    <string name="camera_initializing">Camera initializing…</string>
 </resources>

@@ -1,4 +1,4 @@
-package com.example.aiglass_androidxr_tutorial
+package com.example.aiglass_androidxr_tutorial.core.hardware
 
 import android.content.Context
 import android.speech.tts.TextToSpeech

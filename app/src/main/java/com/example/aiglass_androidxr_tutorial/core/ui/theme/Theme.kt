@@ -1,4 +1,4 @@
-package com.example.aiglass_androidxr_tutorial.ui.theme
+package com.example.aiglass_androidxr_tutorial.core.ui.theme
 
 import android.app.Activity
 import android.os.Build
