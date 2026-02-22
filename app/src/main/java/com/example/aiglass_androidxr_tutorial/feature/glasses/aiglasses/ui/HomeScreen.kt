@@ -1,4 +1,4 @@
-package com.example.aiglass_androidxr_tutorial.feature.glasses.ui
+package com.example.aiglass_androidxr_tutorial.feature.glasses.aiglasses.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +29,8 @@ fun HomeScreen(
     onStopListening: () -> Unit = {},
     onTakePhoto: () -> Unit = {},
     lastPhotoStatus: String = "",
+    rmsLevel: Float = -2.0f,
+    recognizerType: String = "",
     onClose: () -> Unit = {}
 ) {
     Box(
@@ -68,6 +70,13 @@ fun HomeScreen(
                 if (lastPhotoStatus.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(lastPhotoStatus)
+                }
+
+                // デバッグ: マイク入力レベルと recognizer タイプ
+                if (recognizerType.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text("Recognizer: $recognizerType")
+                    Text("RMS: ${"%.1f".format(rmsLevel)} dB${if (rmsLevel <= -2.0f) " (no audio)" else ""}")
                 }
             }
         }

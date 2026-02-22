@@ -1,4 +1,4 @@
-package com.example.aiglass_androidxr_tutorial.core.permission
+package com.example.aiglass_androidxr_tutorial.feature.glasses.aiglasses
 
 import android.content.Context
 import android.content.ContextWrapper

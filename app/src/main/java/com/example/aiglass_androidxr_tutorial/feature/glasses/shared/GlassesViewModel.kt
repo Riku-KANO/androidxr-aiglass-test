@@ -1,4 +1,4 @@
-package com.example.aiglass_androidxr_tutorial.feature.glasses
+package com.example.aiglass_androidxr_tutorial.feature.glasses.shared
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,5 +26,13 @@ class GlassesViewModel : ViewModel() {
 
     fun updatePhotoStatus(status: String) {
         _uiState.update { it.copy(lastPhotoStatus = status) }
+    }
+
+    fun updateRmsLevel(rms: Float) {
+        _uiState.update { it.copy(rmsLevel = rms) }
+    }
+
+    fun updateRecognizerType(type: String) {
+        _uiState.update { it.copy(recognizerType = type) }
     }
 }

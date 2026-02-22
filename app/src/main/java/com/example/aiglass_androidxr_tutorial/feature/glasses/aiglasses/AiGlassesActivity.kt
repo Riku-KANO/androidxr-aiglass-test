@@ -1,4 +1,4 @@
-package com.example.aiglass_androidxr_tutorial.feature.glasses
+package com.example.aiglass_androidxr_tutorial.feature.glasses.aiglasses
 
 import android.Manifest
 import android.content.Intent
@@ -23,13 +23,13 @@ import androidx.xr.projected.permissions.ProjectedPermissionsResultContract
 import com.example.aiglass_androidxr_tutorial.R
 import com.example.aiglass_androidxr_tutorial.core.hardware.AudioInterface
 import com.example.aiglass_androidxr_tutorial.core.hardware.CameraInterface
-import com.example.aiglass_androidxr_tutorial.core.permission.PermissionBridgeContext
-import com.example.aiglass_androidxr_tutorial.feature.glasses.ui.HomeScreen
+import com.example.aiglass_androidxr_tutorial.feature.glasses.aiglasses.ui.HomeScreen
+import com.example.aiglass_androidxr_tutorial.feature.glasses.shared.GlassesViewModel
 
 @OptIn(ExperimentalProjectedApi::class)
-class GlassesMainActivity : ComponentActivity() {
+class AiGlassesActivity : ComponentActivity() {
     companion object {
-        private const val TAG = "GlassesMainActivity"
+        private const val TAG = "AiGlassesActivity"
     }
 
     private val viewModel: GlassesViewModel by viewModels()
@@ -139,6 +139,7 @@ class GlassesMainActivity : ComponentActivity() {
         }
 
         override fun onRmsChanged(rmsdB: Float) {
+            viewModel.updateRmsLevel(rmsdB)
             Log.d(TAG, "rms=$rmsdB")
         }
 
@@ -152,14 +153,15 @@ class GlassesMainActivity : ComponentActivity() {
         override fun onError(error: Int) {
             viewModel.setListening(false)
 
-            if (usingOnDevice && (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED
-                        || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)
-            ) {
-                Log.w(TAG, "On-device recognizer language error (code=$error), falling back to network recognizer")
-                switchToNetworkRecognizer()
-                startListening()
-                return
-            }
+            // TODO: フォールバック無効化中（Glasses マイク確認のため）
+            // if (usingOnDevice && (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED
+            //             || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)
+            // ) {
+            //     Log.w(TAG, "On-device recognizer language error (code=$error), falling back to network recognizer")
+            //     switchToNetworkRecognizer()
+            //     startListening()
+            //     return
+            // }
 
             val message = speechErrorMessage(error)
             viewModel.updateRecognizedText("${getString(R.string.speech_error)}: $message (code=$error)")
@@ -217,6 +219,9 @@ class GlassesMainActivity : ComponentActivity() {
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
             )
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US")
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
         }
 
         viewModel.updateRecognizedText(getString(R.string.speech_ready))
@@ -255,6 +260,7 @@ class GlassesMainActivity : ComponentActivity() {
         speechRecognizer = SpeechRecognizer.createSpeechRecognizer(recognizerContext)
         usingOnDevice = false
         speechRecognizer.setRecognitionListener(recognitionListener)
+        viewModel.updateRecognizerType("network (host mic)")
         Log.d(TAG, "Using network speech recognizer with host device context")
     }
 
@@ -278,7 +284,7 @@ class GlassesMainActivity : ComponentActivity() {
         val hostContext = ProjectedContext.createHostDeviceContext(this)
         cameraInterface = CameraInterface(
             context = this,
-            hostContext = hostContext,
+            cameraContext = hostContext,
             onPhotoSaved = { uri ->
                 viewModel.updatePhotoStatus("${getString(R.string.photo_saved)}: $uri")
                 Log.d(TAG, "Photo saved: $uri")
@@ -303,6 +309,8 @@ class GlassesMainActivity : ComponentActivity() {
                     onStopListening = ::stopListening,
                     onTakePhoto = ::onTakePhotoClicked,
                     lastPhotoStatus = uiState.lastPhotoStatus,
+                    rmsLevel = uiState.rmsLevel,
+                    recognizerType = uiState.recognizerType,
                     onClose = ::finish
                 )
             }
@@ -310,16 +318,16 @@ class GlassesMainActivity : ComponentActivity() {
     }
 
     private fun initSpeechRecognizer() {
-        val onDeviceAvailable = SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
-        Log.d(TAG, "isOnDeviceRecognitionAvailable=$onDeviceAvailable")
-
-        if (onDeviceAvailable) {
-            speechRecognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
-            usingOnDevice = true
-            Log.d(TAG, "Using on-device speech recognizer")
-        } else {
-            initNetworkRecognizer()
+        // Glasses マイク確認用: ネットワーク版を this (Glasses context) で作成
+        val networkAvailable = SpeechRecognizer.isRecognitionAvailable(this)
+        Log.d(TAG, "isRecognitionAvailable=$networkAvailable")
+        if (!networkAvailable) {
+            viewModel.updateRecognizedText(getString(R.string.speech_not_available))
         }
+        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this)
+        usingOnDevice = false
+        viewModel.updateRecognizerType("network (glasses mic)")
+        Log.d(TAG, "Using network speech recognizer with glasses context")
         speechRecognizer.setRecognitionListener(recognitionListener)
     }
 

@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
 
 class CameraInterface(
     private val context: Context,
-    private val hostContext: Context,
+    private val cameraContext: Context,
     private val onPhotoSaved: (Uri) -> Unit,
     private val onError: (String) -> Unit
 ) : DefaultLifecycleObserver {
@@ -41,7 +41,7 @@ class CameraInterface(
     }
 
     private fun initialize(lifecycleOwner: LifecycleOwner) {
-        val cameraProviderFuture = ProcessCameraProvider.getInstance(hostContext)
+        val cameraProviderFuture = ProcessCameraProvider.getInstance(cameraContext)
         cameraProviderFuture.addListener({
             try {
                 val provider = cameraProviderFuture.get()
@@ -104,7 +104,7 @@ class CameraInterface(
         }
 
         val outputOptions = ImageCapture.OutputFileOptions.Builder(
-            hostContext.contentResolver,
+            cameraContext.contentResolver,
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
             contentValues
         ).build()

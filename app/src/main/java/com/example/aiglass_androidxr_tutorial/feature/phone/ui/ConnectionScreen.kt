@@ -29,7 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.xr.projected.ProjectedContext
 import androidx.xr.projected.experimental.ExperimentalProjectedApi
 import com.example.aiglass_androidxr_tutorial.R
-import com.example.aiglass_androidxr_tutorial.feature.glasses.GlassesMainActivity
+import com.example.aiglass_androidxr_tutorial.feature.glasses.aiglasses.AiGlassesActivity
 
 @OptIn(ExperimentalProjectedApi::class)
 @Composable
@@ -60,7 +60,7 @@ fun ConnectionScreen() {
                 // 反映されず、host device context 経由の SpeechRecognizer が権限エラーになるため。
                 val launchGlasses = {
                     val options = ProjectedContext.createProjectedActivityOptions(context)
-                    val intent = Intent(context, GlassesMainActivity::class.java)
+                    val intent = Intent(context, AiGlassesActivity::class.java)
                     context.startActivity(intent, options.toBundle())
                 }
                 val permissionLauncher = rememberLauncherForActivityResult(
